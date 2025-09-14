@@ -22,11 +22,19 @@ type (
 
 	Pred Expr
 
-	Merge []MergeOpt
+	Merge []MergeIn
 
-	MergeOpt struct {
+	MergeIn struct {
 		Expr Expr
 		Pred []Pred
+	}
+
+	Loop struct {
+		Cond Expr
+		In   []Expr
+
+		Loop Expr
+		Out  []Merge
 	}
 )
 

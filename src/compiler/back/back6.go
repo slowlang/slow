@@ -4,13 +4,15 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/slowlang/slow/src/compiler/df"
-	"github.com/slowlang/slow/src/compiler/ir"
 	"nikand.dev/go/heap"
 	"tlog.app/go/errors"
 	"tlog.app/go/loc"
 	"tlog.app/go/tlog"
 	"tlog.app/go/tlog/tlwire"
+
+	"github.com/slowlang/slow/src/compiler/df"
+	"github.com/slowlang/slow/src/compiler/ir"
+	"github.com/slowlang/slow/src/compiler/set"
 )
 
 type (
@@ -147,6 +149,8 @@ func (c *Compiler) compileFunc(ctx context.Context, b []byte, p *pkgContext, fn 
 			}
 		}
 
+		fwd := set.MakeBits[ir.Label](0)
+
 		bpath := map[ir.Expr]path{} // ir.B -> []path
 		lpath := map[ir.Label]path{}
 
@@ -177,6 +181,19 @@ func (c *Compiler) compileFunc(ctx context.Context, b []byte, p *pkgContext, fn 
 
 		jobs := jobs{Heap: heap.Heap[job]{Less: jobsLess}}
 
+		br := func(i int, id ir.Expr, lab ir.Label, path path) {
+			bpath[id] = path
+
+			if fwd.IsSet(lab) {
+				tr.Printw("loop", "i", i, "id", id, "lab", lab, "path", path)
+				return
+			}
+
+			lmerge(lab, path)
+
+			jobs.Push(job{st: l2i[lab], wait: labins[lab]})
+		}
+
 		jobs.Push(job{st: 0})
 
 		for jobs.Len() != 0 {
@@ -189,7 +206,15 @@ func (c *Compiler) compileFunc(ctx context.Context, b []byte, p *pkgContext, fn 
 				id, x := idx(i)
 
 				if l, ok := x.(ir.Label); ok {
+					fwd.Set(l)
+
 					path = lpath[l]
+
+					if j.wait != 0 {
+						tr.Printw("skip label", "i", i, "id", id, "lab", l, "path", path)
+						i++
+						continue
+					}
 
 					_, x2 := idx(i + 1)
 
@@ -210,9 +235,8 @@ func (c *Compiler) compileFunc(ctx context.Context, b []byte, p *pkgContext, fn 
 				}
 
 				if b, ok := x.(ir.B); ok {
-					bpath[id] = path
-					lmerge(b.Label, path)
-					jobs.Push(job{st: l2i[b.Label], wait: labins[b.Label]})
+					br(i, id, b.Label, path)
+
 					break
 				}
 
@@ -225,13 +249,9 @@ func (c *Compiler) compileFunc(ctx context.Context, b []byte, p *pkgContext, fn 
 				l := len(path)
 				path = path[:l:l]
 
-				{
-					path := append(path, df.ToPred(b.Expr, df.PredHeld))
-
-					bpath[id] = path
-					lmerge(b.Label, path)
-					jobs.Push(job{st: l2i[b.Label], wait: labins[b.Label]})
-				}
+				br(i, id, b.Label,
+					append(path, df.ToPred(b.Expr, df.PredHeld)),
+				)
 
 				path = append(path, df.ToPred(b.Expr, df.PredNotHeld))
 				i++
@@ -360,7 +380,7 @@ func (c *Compiler) compileFunc(ctx context.Context, b []byte, p *pkgContext, fn 
 				m := make(df.Merge, len(x))
 
 				for j, p := range x {
-					m[j] = df.MergeOpt{
+					m[j] = df.MergeIn{
 						Expr: ren(p.Expr),
 						Pred: renPred(bpath[p.B][len(pref):]),
 					}

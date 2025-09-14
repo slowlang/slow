@@ -130,7 +130,7 @@ func (s Bits[K]) Range(f func(i K) bool) {
 		}
 
 		for j := bits.TrailingZeros64(x); j < bits.Len64(x); j++ {
-			//for j := 0; j < 64; j++ {
+			// for j := 0; j < 64; j++ {
 			if (x & (1 << j)) == 0 {
 				continue
 			}
@@ -146,7 +146,7 @@ func (s Bits[K]) TlogAppend(b []byte) []byte {
 	var e tlwire.LowEncoder
 
 	if s.b == nil {
-		return e.AppendNil(b)
+		return e.AppendNull(b)
 	}
 
 	b = e.AppendTag(b, tlwire.Array, -1)

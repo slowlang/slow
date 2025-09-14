@@ -17,6 +17,7 @@ What I cannot create, I do not understand.
 * *Rob Pike* - The Design of the Go Assembler ([youtube](https://www.youtube.com/watch?v=KINIAgRpkDA), [slides](https://talks.golang.org/2016/asm.slide))
 * *Rob Pike* on the move from C to Go in the toolchain ([youtube](https://www.youtube.com/watch?v=cF1zJYkBW4A))
 * *Allan Blomquist* - A demonstration of the internal programming and debugging tools (program state history) ([youtube](https://www.youtube.com/watch?v=72y2EC5fkcE))
+* *Rob Pike* - What We Got Right, What We Got Wrong (GopherConAU 2023) ([youtube](https://www.youtube.com/watch?v=yE5Tpp2BSGw), [slides](https://docs.google.com/presentation/d/1_-HnEBC_wSrywgMHwKtOBr0wuWYqGw9WqF261mHNlG4/edit#slide=id.p), [blog post](https://commandcenter.blogspot.com/2024/01/what-we-got-right-what-we-got-wrong.html))
 
 ## Papers
 
@@ -42,3 +43,7 @@ What I cannot create, I do not understand.
 ## Courses
 
 * *Dr. Ghassan Shobaki* - CSC 151: Compiler Construction (California State University, Fall 2017) ([youtube](https://www.youtube.com/playlist?list=PL6KMWPQP_DM97Hh0PYNgJord-sANFTI3i))
+
+## Guidlines
+
+* *Gerard J. Holzmann* - The power of ten – Rules for Developing Safety Critical Code (NASA/JPL Laboratory for Reliable Software. Pasadena, CA 91109) ([spinroot.com](https://spinroot.com/gerard/pdf/P10.pdf))

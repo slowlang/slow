@@ -198,7 +198,7 @@ func (s Bitmap) TlogAppend(b []byte) []byte {
 	var e tlwire.LowEncoder
 
 	if s.b == nil {
-		return e.AppendNil(b)
+		return e.AppendNull(b)
 	}
 
 	b = e.AppendTag(b, tlwire.Array, -1)
